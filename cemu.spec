@@ -70,10 +70,14 @@ BuildOption:	-DENABLE_CUBEB:BOOL=OFF
 
 %patchlist
 cemu-2.1-fix-build-without-cubeb.patch
+cemu-2.6-wx34.patch
 
 %description
-This is the code repository of Cemu, a Wii U emulator that is able to run most Wii U games and homebrew in a playable state. 
-It's written in C/C++ and is being actively developed with new features and fixes to increase compatibility, convenience and usability.
+Cemu is a Wii U emulator that runs most Wii U games and homebrew
+in a playable state.
+
+It is written in C/C++ and is actively developed, with new features
+and fixes that increase compatibility, convenience and usability.
 
 Cemu is currently only available for 64-bit Windows and Linux devices.
 

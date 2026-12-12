@@ -1,0 +1,176 @@
+diff -ruN a/src/gui/EmulatedUSBDevices/EmulatedUSBDeviceFrame.cpp b/src/gui/EmulatedUSBDevices/EmulatedUSBDeviceFrame.cpp
+--- a/src/gui/EmulatedUSBDevices/EmulatedUSBDeviceFrame.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/EmulatedUSBDevices/EmulatedUSBDeviceFrame.cpp	2026-12-12 23:08:13.554257097 +0100
+@@ -285,7 +285,7 @@
+ 	std::unique_ptr<FileStream> skyFile(FileStream::openFile2(_utf8ToPath(path.utf8_string()), true));
+ 	if (!skyFile)
+ 	{
+-		wxMessageDialog open_error(this, "Error Opening File: " + path.c_str());
++		wxMessageDialog open_error(this, "Error Opening File: " + path);
+ 		open_error.ShowModal();
+ 		return;
+ 	}
+diff -ruN a/src/gui/GettingStartedDialog.cpp b/src/gui/GettingStartedDialog.cpp
+--- a/src/gui/GettingStartedDialog.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/GettingStartedDialog.cpp	2026-12-12 23:08:13.554408719 +0100
+@@ -5,6 +5,7 @@
+ #include <wx/statbox.h>
+ #include <wx/msgdlg.h>
+ #include <wx/radiobox.h>
++#include <wx/button.h>
+ 
+ #include "config/ActiveSettings.h"
+ #include "gui/CemuApp.h"
+diff -ruN a/src/gui/TitleManager.cpp b/src/gui/TitleManager.cpp
+--- a/src/gui/TitleManager.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/TitleManager.cpp	2026-12-12 23:08:13.554159856 +0100
+@@ -356,7 +356,7 @@
+ 
+ void TitleManager::OnSetStatusBarText(wxSetStatusBarTextEvent& event)
+ {
+-	m_status_bar->SetStatusText(_(event.GetText()), event.GetNumber());
++	m_status_bar->SetStatusText(event.GetText(), event.GetNumber());
+ }
+ 
+ void TitleManager::OnFilterChanged(wxCommandEvent& event)
+diff -ruN a/src/gui/components/wxTitleManagerList.cpp b/src/gui/components/wxTitleManagerList.cpp
+--- a/src/gui/components/wxTitleManagerList.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/components/wxTitleManagerList.cpp	2026-12-12 23:08:13.554049595 +0100
+@@ -574,7 +574,7 @@
+ 		}
+ 		else
+ 		{
+-			progressDialog.Update(0, _("Collecting list of files..." + fmt::format(" ({})", writerContext.totalFileCount.load())));
++			progressDialog.Update(0, _("Collecting list of files...") + fmt::format(" ({})", writerContext.totalFileCount.load()));
+ 		}
+ 		if (progressDialog.WasCancelled())
+ 			writerContext.cancelled.store(true);
+diff -ruN a/src/gui/debugger/DisasmCtrl.cpp b/src/gui/debugger/DisasmCtrl.cpp
+--- a/src/gui/debugger/DisasmCtrl.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/debugger/DisasmCtrl.cpp	2026-12-12 23:08:13.553937093 +0100
+@@ -615,7 +615,7 @@
+ 	{
+ 		// double-clicked on disassembly (operation and operand data)
+ 		wxString currentInstruction = wxEmptyString;
+-		wxTextEntryDialog set_value_dialog(this, _("Enter a new instruction."), _(wxString::Format("Overwrite instruction at address %08x", virtualAddress)), currentInstruction);
++		wxTextEntryDialog set_value_dialog(this, _("Enter a new instruction."), wxString::Format(_("Overwrite instruction at address %08x"), virtualAddress), currentInstruction);
+ 		if (set_value_dialog.ShowModal() == wxID_OK)
+ 		{
+ 			PPCAssemblerInOut ctx = { 0 };
+@@ -637,7 +637,7 @@
+ 		if (comment && comment->type == RplDebugSymbolComment)
+ 			old_comment = comment->comment;
+ 
+-		wxTextEntryDialog set_value_dialog(this, _("Enter a new comment."), _(wxString::Format("Create comment at address %08x", virtualAddress)), old_comment);
++		wxTextEntryDialog set_value_dialog(this, _("Enter a new comment."), wxString::Format(_("Create comment at address %08x"), virtualAddress), old_comment);
+ 		if (set_value_dialog.ShowModal() == wxID_OK)
+ 		{
+ 			rplDebugSymbol_createComment(virtualAddress, set_value_dialog.GetValue().wc_str());
+diff -ruN a/src/gui/debugger/DumpCtrl.cpp b/src/gui/debugger/DumpCtrl.cpp
+--- a/src/gui/debugger/DumpCtrl.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/debugger/DumpCtrl.cpp	2026-12-12 23:08:13.553300255 +0100
+@@ -196,7 +196,7 @@
+ 		const uint32 offset = LineToOffset(line) + byte_index;
+ 		const uint8 value = memory_readU8(offset);
+ 
+-		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), _(wxString::Format("Set byte at address %08x", offset)), wxString::Format("%02x", value));
++		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), wxString::Format(_("Set byte at address %08x"), offset), wxString::Format("%02x", value));
+ 		if (set_value_dialog.ShowModal() == wxID_OK)
+ 		{
+ 			const uint8 new_value = std::stoul(set_value_dialog.GetValue().ToStdString(), nullptr, 16);
+diff -ruN a/src/gui/debugger/RegisterCtrl.cpp b/src/gui/debugger/RegisterCtrl.cpp
+--- a/src/gui/debugger/RegisterCtrl.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/debugger/RegisterCtrl.cpp	2026-12-12 23:08:13.553508958 +0100
+@@ -201,7 +201,7 @@
+ 		if (position.x <= OFFSET_REGISTER + OFFSET_REGISTER_LABEL)
+ 		{
+ 			const uint32 register_value = debuggerState.debugSession.ppcSnapshot.gpr[register_index];
+-			wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), _(wxString::Format("Set R%d value", register_index)), wxString::Format("%08x", register_value));
++			wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), wxString::Format(_("Set R%d value"), register_index), wxString::Format("%08x", register_value));
+ 			if (set_value_dialog.ShowModal() == wxID_OK)
+ 			{
+ 				const uint32 new_value = std::stoul(set_value_dialog.GetValue().ToStdString(), nullptr, 16);
+@@ -220,7 +220,7 @@
+ 		if (position.x <= OFFSET_REGISTER + OFFSET_FPR)
+ 		{
+ 			const double register_value = debuggerState.debugSession.ppcSnapshot.fpr[register_index].fp0;
+-			wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), _(wxString::Format("Set FP0_%d value", register_index)), wxString::Format("%lf", register_value));
++			wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), wxString::Format(_("Set FP0_%d value"), register_index), wxString::Format("%lf", register_value));
+ 			if (set_value_dialog.ShowModal() == wxID_OK)
+ 			{
+ 				const double new_value = std::stod(set_value_dialog.GetValue().ToStdString());
+@@ -234,7 +234,7 @@
+ 		else
+ 		{
+ 			const double register_value = debuggerState.debugSession.ppcSnapshot.fpr[register_index].fp1;
+-			wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), _(wxString::Format("Set FP1_%d value", register_index)), wxString::Format("%lf", register_value));
++			wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), wxString::Format(_("Set FP1_%d value"), register_index), wxString::Format("%lf", register_value));
+ 			if (set_value_dialog.ShowModal() == wxID_OK)
+ 			{
+ 				const double new_value = std::stod(set_value_dialog.GetValue().ToStdString());
+diff -ruN a/src/gui/debugger/RegisterWindow.cpp b/src/gui/debugger/RegisterWindow.cpp
+--- a/src/gui/debugger/RegisterWindow.cpp	2025-02-04 10:56:33.000000000 +0100
++++ b/src/gui/debugger/RegisterWindow.cpp	2026-12-12 23:08:13.554337898 +0100
+@@ -142,7 +142,7 @@
+ 	//const bool has_changed = register_value != m_prev_snapshot.gpr[i];
+ 	if (hasChanged)
+ 		value->SetForegroundColour(COLOR_RED);
+-	else if (value->GetForegroundColour() != COLOR_BLACK)
++	else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 		value->SetForegroundColour(COLOR_BLACK);
+ 
+ 	value->ChangeValue(wxString::Format("%08x", registerValue));
+@@ -258,7 +258,7 @@
+ 		const bool has_changed = register_value != m_prev_snapshot.fpr[i].fp0int;
+ 		if (has_changed)
+ 			value->SetForegroundColour(COLOR_RED);
+-		else if (value->GetForegroundColour() != COLOR_BLACK)
++		else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 			value->SetForegroundColour(COLOR_BLACK);
+ 		else
+ 			continue;
+@@ -279,7 +279,7 @@
+ 		const bool has_changed = register_value != m_prev_snapshot.fpr[i].fp1int;
+ 		if (has_changed)
+ 			value->SetForegroundColour(COLOR_RED);
+-		else if (value->GetForegroundColour() != COLOR_BLACK)
++		else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 			value->SetForegroundColour(COLOR_BLACK);
+ 		else
+ 			continue;
+@@ -302,7 +302,7 @@
+ 		const bool has_changed = !std::equal(cr_bits_ptr, cr_bits_ptr + 4, cr_bits_ptr_cmp);
+ 		if (has_changed)
+ 			value->SetForegroundColour(COLOR_RED);
+-		else if (value->GetForegroundColour() != COLOR_BLACK)
++		else if (value->GetForegroundColour() != wxColour(COLOR_BLACK))
+ 			value->SetForegroundColour(COLOR_BLACK);
+ 		else
+ 			continue;
+@@ -339,7 +339,7 @@
+ 	{
+ 		const uint32 register_index = id - kRegisterValueR0;
+ 		const uint32 register_value = debuggerState.debugSession.ppcSnapshot.gpr[register_index];
+-		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), _(wxString::Format("Set R%d value", register_index)), wxString::Format("%08x", register_value));
++		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), wxString::Format(_("Set R%d value"), register_index), wxString::Format("%08x", register_value));
+ 		if (set_value_dialog.ShowModal() == wxID_OK)
+ 		{
+ 			const uint32 new_value = std::stoul(set_value_dialog.GetValue().ToStdString(), nullptr, 16);
+@@ -355,7 +355,7 @@
+ 	{
+ 		const uint32 register_index = id - kRegisterValueFPR0_0;
+ 		const double register_value = debuggerState.debugSession.ppcSnapshot.fpr[register_index].fp0;
+-		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), _(wxString::Format("Set FP0_%d value", register_index)), wxString::Format("%lf", register_value));
++		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), wxString::Format(_("Set FP0_%d value"), register_index), wxString::Format("%lf", register_value));
+ 		if (set_value_dialog.ShowModal() == wxID_OK)
+ 		{
+ 			const double new_value = std::stod(set_value_dialog.GetValue().ToStdString());
+@@ -371,7 +371,7 @@
+ 	{
+ 		const uint32 register_index = id - kRegisterValueFPR1_0;
+ 		const double register_value = debuggerState.debugSession.ppcSnapshot.fpr[register_index].fp1;
+-		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), _(wxString::Format("Set FP1_%d value", register_index)), wxString::Format("%lf", register_value));
++		wxTextEntryDialog set_value_dialog(this, _("Enter a new value."), wxString::Format(_("Set FP1_%d value"), register_index), wxString::Format("%lf", register_value));
+ 		if (set_value_dialog.ShowModal() == wxID_OK)
+ 		{
+ 			const double new_value = std::stod(set_value_dialog.GetValue().ToStdString());
